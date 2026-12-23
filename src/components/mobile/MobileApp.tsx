@@ -15,7 +15,7 @@ import {
   TRIM_STAGES,
 } from '../../data/reportData';
 import { CLARIFICATIONS, PLANT_FLOW_SHOPS, REFERENCES } from '../../data/plantFlowData';
-import { sceneState, setSceneStage, setXrayOverride } from '../../store/useSceneStore';
+import { setSceneStage, setXrayOverride } from '../../store/useSceneStore';
 
 const MOBILE_TABS: { id: MainTabId; label: string }[] = [
   { id: 'trim', label: '02 Trim Line' },
@@ -43,22 +43,22 @@ export function MobileApp() {
     setTab(next);
     if (next === 'about') setSceneStage('about', 'about', 1);
     if (next === 'learnings') setSceneStage('learnings', 'learnings', 1);
-    if (next === 'trim') setSceneStage('trim', `trim-${stageIdx + 1}`, 0.75);
-    if (next === 'plant') setSceneStage('plant', PLANT_FLOW_SHOPS[shopIdx].id, 0.75);
+    if (next === 'trim') setSceneStage('trim', `trim-${stageIdx + 1}`, 0);
+    if (next === 'plant') setSceneStage('plant', PLANT_FLOW_SHOPS[shopIdx].id, 0);
   };
 
   const stepTrim = (dir: -1 | 1) => {
     const next = Math.max(0, Math.min(TRIM_STAGES.length - 1, stageIdx + dir));
     setStageIdx(next);
     setOpenStageDetail(null);
-    setSceneStage('trim', `trim-${next + 1}`, 0.75);
+    setSceneStage('trim', `trim-${next + 1}`, 0);
   };
 
   const stepShop = (dir: -1 | 1) => {
     const next = Math.max(0, Math.min(PLANT_FLOW_SHOPS.length - 1, shopIdx + dir));
     setShopIdx(next);
     setOpenShopDetail(null);
-    setSceneStage('plant', PLANT_FLOW_SHOPS[next].id, 0.75);
+    setSceneStage('plant', PLANT_FLOW_SHOPS[next].id, 0);
   };
 
   const toggleXray = () => {

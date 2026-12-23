@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { BusVariant, sceneState, subscribeSceneUI } from '../../store/useSceneStore';
+import {
+  BusVariant,
+  STAGE_ANIM_DURATION_MS,
+  sceneState,
+  subscribeSceneUI,
+} from '../../store/useSceneStore';
 
 const PILLAR_Z = [-5.4, -4.2, -3.0, -1.8, -0.6, 0.6, 1.8, 3.0, 4.2, 5.4];
 const WINDOW_Z = [-4.8, -3.6, -2.4, -1.2, 0.0, 1.2, 2.4, 3.6];
@@ -150,15 +155,18 @@ export function BusModel() {
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const { activeStage, stageProgress, xrayOverride } = sceneState.current;
+    const { activeStage, stageEnteredAt, xrayOverride } = sceneState.current;
 
     if (lastStage.current !== activeStage) {
       lastStage.current = activeStage;
-      smoothProg.current = 0.05; // Start animation visibly from beginning when entering a stage
+      smoothProg.current = 0;
     }
-    // Extra-slow, silky interpolation so every part fly-in / drop-in is clearly visible
-    const lerpSpeed = 1 - Math.exp(-1.15 * Math.min(delta, 0.1));
-    smoothProg.current = THREE.MathUtils.lerp(smoothProg.current, stageProgress, lerpSpeed);
+
+    // Guaranteed smooth 0 -> 1.0 playback over STAGE_ANIM_DURATION_MS on every stage entry (Mobile + Desktop)
+    const elapsedMs = Math.max(0, performance.now() - stageEnteredAt);
+    const targetProg = Math.min(1, elapsedMs / STAGE_ANIM_DURATION_MS);
+    const lerpSpeed = 1 - Math.exp(-3.2 * Math.min(delta, 0.1));
+    smoothProg.current = THREE.MathUtils.lerp(smoothProg.current, targetProg, lerpSpeed);
     const p = smoothProg.current;
 
     // 1. X-Ray Cutaway & Paint State

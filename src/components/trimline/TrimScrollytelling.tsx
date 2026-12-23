@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CheckSquare, ChevronDown, ChevronUp, ClipboardCheck, Layers, ShieldCheck } from 'lucide-react';
 import { DOWNSTREAM_GATES, QUICK_REF_CTQ, TRIM_OVERVIEW, TRIM_STAGES } from '../../data/reportData';
-import { setSceneProgress, setSceneStage } from '../../store/useSceneStore';
+import { STAGE_ANIM_DURATION_MS, sceneState, setSceneProgress, setSceneStage } from '../../store/useSceneStore';
 import { ToolRack } from './ToolRack';
 import { KaizenProjects } from './KaizenProjects';
 import { Proposals } from './Proposals';
@@ -50,7 +50,26 @@ export function TrimScrollytelling() {
       });
     }, containerRef);
 
-    return () => ctx.revert();
+    // Prevent fast wheel scrolling from skipping stages before the current stage animation finishes
+    const handleWheel = (e: WheelEvent) => {
+      const stagesEl = document.getElementById('trim-stages');
+      if (!stagesEl) return;
+      const rect = stagesEl.getBoundingClientRect();
+      const inStagesZone = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
+      if (!inStagesZone) return;
+
+      const elapsed = performance.now() - sceneState.current.stageEnteredAt;
+      if (elapsed < STAGE_ANIM_DURATION_MS * 0.78) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      ctx.revert();
+    };
   }, []);
 
   const jumpToStage = (id: number) => {

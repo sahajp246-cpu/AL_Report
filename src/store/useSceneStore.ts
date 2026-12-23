@@ -5,17 +5,21 @@ export interface SceneState {
   activeDomain: DomainId;
   activeStage: string;
   stageProgress: number; // 0.0 -> 1.0 within active stage
+  stageEnteredAt: number; // performance.now() timestamp for guaranteed 0->1 play
   xrayOverride: boolean | null; // null = auto per stage
   freeOrbit: boolean;
   variant: BusVariant;
   autoTour: boolean;
 }
 
+export const STAGE_ANIM_DURATION_MS = 1900;
+
 export const sceneState: { current: SceneState } = {
   current: {
     activeDomain: 'hero',
     activeStage: 'hero',
     stageProgress: 1,
+    stageEnteredAt: 0,
     xrayOverride: null,
     freeOrbit: false,
     variant: 'EV',
@@ -37,6 +41,9 @@ export function setSceneStage(domain: DomainId, stage: string, progress = 1) {
   sceneState.current.activeDomain = domain;
   sceneState.current.activeStage = stage;
   sceneState.current.stageProgress = progress;
+  if (prevStage !== stage) {
+    sceneState.current.stageEnteredAt = performance.now();
+  }
   if (prevStage !== stage || prevDomain !== domain) {
     listeners.forEach((fn) => fn());
   }
