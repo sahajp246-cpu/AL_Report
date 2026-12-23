@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Download, FileCode2 } from 'lucide-react';
 import { BusCanvas } from './components/three/BusCanvas';
 import { MainTabId, Navbar } from './components/layout/Navbar';
@@ -20,6 +20,23 @@ const DOC_FILES = [
 export function App() {
   const [activeTab, setActiveTab] = useState<MainTabId>('trim');
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  // Restore Hero 3D wireframe-to-solid orbit when scrolling back to the top
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio > 0.55) {
+          setSceneStage('hero', 'hero', 1);
+        }
+      },
+      { threshold: [0.55] }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const handleSelectTab = (tab: MainTabId, anchorId?: string) => {
     setActiveTab(tab);
@@ -68,7 +85,7 @@ export function App() {
       </div>
 
       {/* HERO LANDING SECTION */}
-      <section className="relative z-10 flex min-h-[94vh] flex-col justify-between px-4 py-6 sm:px-8 lg:px-12 pointer-events-none">
+      <section ref={heroRef} className="relative z-10 flex min-h-[94vh] flex-col justify-between px-4 py-6 sm:px-8 lg:px-12 pointer-events-none">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-zinc-400">
           <span>ASHOK LEYLAND • LUCKNOW PLANT</span>
           <span className="text-[#00D4FF]">AR 3D CONVEYOR • DEC 2026</span>

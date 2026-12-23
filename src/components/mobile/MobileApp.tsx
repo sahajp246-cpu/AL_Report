@@ -77,7 +77,7 @@ export function MobileApp() {
   const currentShop = PLANT_FLOW_SHOPS[shopIdx];
 
   return (
-    <div className="min-h-screen bg-[#0A0A0B] text-[#F5F5F7] pb-10">
+    <div className="min-h-screen overflow-x-hidden bg-[#0A0A0B] text-[#F5F5F7] pb-10">
       {/* Sticky Mobile Header + 4-Tab Pill Bar */}
       <header className="sticky top-0 z-40 border-b border-white/15 bg-[#0A0A0B]/95 backdrop-blur-md">
         <div className="flex items-center justify-between px-3.5 py-2.5">
@@ -134,9 +134,22 @@ export function MobileApp() {
           </div>
         </div>
 
-        {/* Dedicated 1-Row Mobile 3D Stepper */}
+        {/* Dedicated 1-Row Mobile 3D Stepper + Progress Bar */}
         {(tab === 'trim' || tab === 'plant') && (
-          <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#111215] px-3 py-2">
+          <div className="border-t border-white/10 bg-[#111215]">
+            <div className="h-1 w-full bg-white/10">
+              <div
+                className="h-full bg-gradient-to-r from-[#00D4FF] to-[#10B981] transition-all duration-300"
+                style={{
+                  width: `${
+                    tab === 'trim'
+                      ? Math.round(((stageIdx + 1) / TRIM_STAGES.length) * 100)
+                      : Math.round(((shopIdx + 1) / PLANT_FLOW_SHOPS.length) * 100)
+                  }%`,
+                }}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 px-3 py-2">
             <button
               type="button"
               onClick={() => (tab === 'trim' ? stepTrim(-1) : stepShop(-1))}
@@ -184,6 +197,7 @@ export function MobileApp() {
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
+            </div>
             </div>
           </div>
         )}

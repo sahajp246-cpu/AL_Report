@@ -19,6 +19,7 @@ export function TrimScrollytelling() {
   const activeIdRef = useRef<number>(1);
   const targetIdRef = useRef<number>(1);
   const queueTimerRef = useRef<number | null>(null);
+  const isJumpingRef = useRef<boolean>(false);
 
   useEffect(() => {
     const stepTowardTarget = () => {
@@ -35,7 +36,6 @@ export function TrimScrollytelling() {
       const remaining = Math.max(0, STAGE_ANIM_DURATION_MS - elapsed);
 
       if (remaining > 40) {
-        // Wait until current stage's 3D animation finishes before advancing by 1 stage
         queueTimerRef.current = window.setTimeout(stepTowardTarget, remaining + 30);
         return;
       }
@@ -52,6 +52,7 @@ export function TrimScrollytelling() {
     };
 
     const requestStage = (id: number) => {
+      if (isJumpingRef.current) return;
       targetIdRef.current = id;
       stepTowardTarget();
     };
@@ -92,6 +93,7 @@ export function TrimScrollytelling() {
       window.clearTimeout(queueTimerRef.current);
       queueTimerRef.current = null;
     }
+    isJumpingRef.current = true;
     activeIdRef.current = id;
     targetIdRef.current = id;
     setActiveStageId(id);
@@ -99,6 +101,9 @@ export function TrimScrollytelling() {
     setSceneStage('trim', `trim-${id}`, 0);
     const el = document.getElementById(`trim-stage-${id}`);
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => {
+      isJumpingRef.current = false;
+    }, 900);
   };
 
   const buildPct = Math.round((activeStageId / TRIM_STAGES.length) * 100);

@@ -602,14 +602,30 @@ export function BusModel() {
             <boxGeometry args={[isEV ? 1.85 : 1.45, isEV ? 0.28 : 0.18, isEV ? 4.4 : 2.6]} />
           </mesh>
         )}
-        {/* Front FRP Dome & Dark Grille */}
-        <mesh position={[0, 1.2, 5.88]} material={bodyMat}>
-          <boxGeometry args={[2.58, 1.05, 0.24]} />
+        {/* Front FRP Dome, Aerodynamic Bumper, DRLs & Dark Grille */}
+        <mesh position={[0, 1.18, 5.88]} material={bodyMat}>
+          <boxGeometry args={[2.58, 1.02, 0.24]} />
+        </mesh>
+        <mesh position={[0, 0.62, 5.96]}>
+          <boxGeometry args={[2.58, 0.24, 0.16]} />
+          <meshStandardMaterial color="#18181b" metalness={0.5} roughness={0.4} />
         </mesh>
         <mesh position={[0, 1.02, 6.01]}>
           <boxGeometry args={[1.45, 0.42, 0.04]} />
           <meshStandardMaterial color="#111827" metalness={0.6} roughness={0.3} />
         </mesh>
+        {/* Wheel Arch Fenders (LH & RH Front/Rear) */}
+        {[
+          [-1.3, 0.68, 3.4],
+          [1.3, 0.68, 3.4],
+          [-1.3, 0.68, -2.9],
+          [1.3, 0.68, -2.9],
+        ].map(([x, y, z], i) => (
+          <mesh key={i} position={[x, y, z]}>
+            <boxGeometry args={[0.08, 0.46, 1.16]} />
+            <meshStandardMaterial color="#111827" roughness={0.6} />
+          </mesh>
+        ))}
         {/* Front Emblem Strip (Cyan for EV, Amber for Diesel, White for 2-Deck) */}
         <mesh position={[0, 1.38, 6.02]}>
           <boxGeometry args={[0.9, 0.05, 0.03]} />
