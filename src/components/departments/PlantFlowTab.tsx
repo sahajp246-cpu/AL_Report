@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink, Factory, FileText } from 'lucide-react';
 import { CLARIFICATIONS, PLANT_FLOW_SHOPS, REFERENCES } from '../../data/plantFlowData';
 import { REPORT_META } from '../../data/reportData';
-import { setSceneProgress, setSceneStage } from '../../store/useSceneStore';
+import { STAGE_ANIM_DURATION_MS, sceneState, setSceneProgress, setSceneStage } from '../../store/useSceneStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,23 +17,52 @@ export function PlantFlowTab({ onJumpToTrim }: PlantFlowTabProps) {
   const [activeShopId, setActiveShopId] = useState<string>('shop1-machine');
   const [expandedShopId, setExpandedShopId] = useState<string | null>(null);
 
+  const activeIdxRef = useRef<number>(0);
+  const targetIdxRef = useRef<number>(0);
+  const queueTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
+    const stepTowardTarget = () => {
+      if (queueTimerRef.current) {
+        window.clearTimeout(queueTimerRef.current);
+        queueTimerRef.current = null;
+      }
+      const cur = activeIdxRef.current;
+      const tgt = targetIdxRef.current;
+      if (cur === tgt) return;
+
+      const elapsed = performance.now() - sceneState.current.stageEnteredAt;
+      const remaining = Math.max(0, STAGE_ANIM_DURATION_MS - elapsed);
+      if (remaining > 40) {
+        queueTimerRef.current = window.setTimeout(stepTowardTarget, remaining + 30);
+        return;
+      }
+
+      const nextIdx = cur + Math.sign(tgt - cur);
+      activeIdxRef.current = nextIdx;
+      const nextShop = PLANT_FLOW_SHOPS[nextIdx];
+      setActiveShopId(nextShop.id);
+      setExpandedShopId(null);
+      setSceneStage('plant', nextShop.id, 0);
+
+      if (nextIdx !== tgt) {
+        queueTimerRef.current = window.setTimeout(stepTowardTarget, STAGE_ANIM_DURATION_MS + 30);
+      }
+    };
+
+    const requestShop = (idx: number) => {
+      targetIdxRef.current = idx;
+      stepTowardTarget();
+    };
+
     const ctx = gsap.context(() => {
-      PLANT_FLOW_SHOPS.forEach((shop) => {
+      PLANT_FLOW_SHOPS.forEach((shop, idx) => {
         ScrollTrigger.create({
           trigger: `#${shop.id}`,
           start: 'top 58%',
           end: 'bottom 42%',
-          onEnter: () => {
-            setActiveShopId(shop.id);
-            setExpandedShopId(null); // Condense on scroll so 3D bus stays visible
-            setSceneStage('plant', shop.id, 0.25);
-          },
-          onEnterBack: () => {
-            setActiveShopId(shop.id);
-            setExpandedShopId(null);
-            setSceneStage('plant', shop.id, 0.85);
-          },
+          onEnter: () => requestShop(idx),
+          onEnterBack: () => requestShop(idx),
           onUpdate: (self) => {
             setSceneProgress(self.progress);
           },
@@ -41,7 +70,10 @@ export function PlantFlowTab({ onJumpToTrim }: PlantFlowTabProps) {
       });
     }, containerRef);
 
-    return () => ctx.revert();
+    return () => {
+      if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current);
+      ctx.revert();
+    };
   }, []);
 
   return (

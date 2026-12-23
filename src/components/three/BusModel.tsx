@@ -378,6 +378,8 @@ export function BusModel() {
 
   const activeCallout = AR_CALLOUTS[uiStage];
   const isDoubleDecker = variant === 'DoubleDecker';
+  const isEV = variant === 'EV';
+  const isDiesel = variant === 'Diesel';
 
   return (
     <group name="BusRoot" position={[0, 0, 0]}>
@@ -386,21 +388,44 @@ export function BusModel() {
         <Html position={activeCallout.pos} center distanceFactor={11} zIndexRange={[10, 0]}>
           <div className="pointer-events-none select-none whitespace-nowrap rounded border border-[#00D4FF]/70 bg-[#0A0A0B]/85 px-2.5 py-1 shadow-[0_0_16px_rgba(0,212,255,0.3)] backdrop-blur-md">
             <div className="font-mono text-[9px] font-bold tracking-wider text-[#00D4FF]">
-              {activeCallout.label}
+              {activeCallout.label} • {variant === 'DoubleDecker' ? '2-DECK' : variant}
             </div>
             <div className="font-mono text-[10px] text-[#FFB020]">{activeCallout.spec}</div>
           </div>
         </Html>
       )}
 
-      {/* DOUBLE-DECKER UPPER DECK SILHOUETTE (When Variant === DoubleDecker) */}
+      {/* DOUBLE-DECKER UPPER DECK ARCHITECTURE (4.75m CMVR Rule 93 Profile) */}
       {isDoubleDecker && (
-        <group name="DoubleDeckerUpperDeck" position={[0, 1.35, 0]}>
-          <mesh position={[0, 2.75, 0]} material={bodyMat}>
-            <boxGeometry args={[2.56, 1.32, 11.4]} />
+        <group name="DoubleDeckerUpperDeck" position={[0, 1.32, 0]}>
+          {/* Upper Deck Side & Rear Panels */}
+          <mesh position={[-1.28, 2.68, 0]} material={bodyMat}>
+            <boxGeometry args={[0.04, 0.55, 11.4]} />
           </mesh>
-          <mesh position={[0, 2.85, 5.72]} material={glassMat}>
-            <boxGeometry args={[2.4, 0.95, 0.05]} />
+          <mesh position={[1.28, 2.68, 0]} material={bodyMat}>
+            <boxGeometry args={[0.04, 0.55, 11.4]} />
+          </mesh>
+          <mesh position={[0, 2.85, -5.72]} material={bodyMat}>
+            <boxGeometry args={[2.56, 1.25, 0.2]} />
+          </mesh>
+          {/* Upper Deck Panoramic Side Windows & Front Windshield */}
+          <mesh position={[-1.27, 3.15, 0.1]} material={glassMat}>
+            <boxGeometry args={[0.03, 0.72, 10.6]} />
+          </mesh>
+          <mesh position={[1.27, 3.15, 0.1]} material={glassMat}>
+            <boxGeometry args={[0.03, 0.72, 10.6]} />
+          </mesh>
+          <mesh position={[0, 3.05, 5.74]} material={glassMat}>
+            <boxGeometry args={[2.44, 0.92, 0.05]} />
+          </mesh>
+          {/* Upper Deck Roof */}
+          <mesh position={[0, 3.55, 0]} material={roofMat}>
+            <boxGeometry args={[2.58, 0.08, 11.6]} />
+          </mesh>
+          {/* Upper Deck Interior LED Strip */}
+          <mesh position={[0, 3.48, 0]}>
+            <boxGeometry args={[0.1, 0.02, 10.2]} />
+            <meshBasicMaterial color="#00D4FF" />
           </mesh>
         </group>
       )}
@@ -462,15 +487,33 @@ export function BusModel() {
           <cylinderGeometry args={[0.09, 0.09, 2.2, 12]} />
           <meshStandardMaterial color="#4b5563" metalness={0.85} roughness={0.3} />
         </mesh>
-        {/* EV Battery Pack vs Diesel EATS */}
+        {/* EV Battery Pack (Teal/Cyan) vs Diesel EATS + AdBlue Tank + Exhaust Pipe */}
         <mesh position={[0, 0.55, 0.2]}>
           <boxGeometry args={[1.35, 0.28, 2.2]} />
           <meshStandardMaterial
-            color={variant === 'Diesel' ? '#92400e' : '#0f766e'}
+            color={isDiesel ? '#b45309' : '#0891b2'}
             metalness={0.55}
             roughness={0.35}
           />
         </mesh>
+        {isEV && (
+          <mesh position={[0, 0.72, 0.2]}>
+            <boxGeometry args={[1.1, 0.04, 1.9]} />
+            <meshBasicMaterial color="#00D4FF" />
+          </mesh>
+        )}
+        {isDiesel && (
+          <group>
+            <mesh position={[0.78, 0.54, -0.4]}>
+              <boxGeometry args={[0.35, 0.35, 0.55]} />
+              <meshStandardMaterial color="#2563eb" roughness={0.4} />
+            </mesh>
+            <mesh position={[-0.75, 0.42, -3.5]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.04, 0.04, 3.8, 10]} />
+              <meshStandardMaterial color="#71717a" metalness={0.9} roughness={0.25} />
+            </mesh>
+          </group>
+        )}
         <mesh position={[0, 0.5, -1.6]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.05, 0.05, 2.6, 12]} />
           <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
@@ -550,25 +593,31 @@ export function BusModel() {
           <boxGeometry args={[0.03, 0.08, 11.4]} />
           <meshStandardMaterial color="#18181b" roughness={0.4} />
         </mesh>
-        {/* Roof Outer Skin + Roof AC/HVAC Pod */}
-        <mesh position={[0, 3.28, 0]} material={roofMat} castShadow>
+        {/* Roof Outer Skin + Variant-Specific Roof Pod */}
+        <mesh position={[0, 3.28, 0]} material={roofMat}>
           <boxGeometry args={[2.6, 0.08, 11.8]} />
         </mesh>
-        <mesh position={[0, 3.42, -0.8]} material={roofMat}>
-          <boxGeometry args={[1.65, 0.22, 3.2]} />
-        </mesh>
+        {!isDoubleDecker && (
+          <mesh position={[0, 3.44, isEV ? 0.2 : -0.8]} material={roofMat}>
+            <boxGeometry args={[isEV ? 1.85 : 1.45, isEV ? 0.28 : 0.18, isEV ? 4.4 : 2.6]} />
+          </mesh>
+        )}
         {/* Front FRP Dome & Dark Grille */}
-        <mesh position={[0, 1.2, 5.88]} material={bodyMat} castShadow>
+        <mesh position={[0, 1.2, 5.88]} material={bodyMat}>
           <boxGeometry args={[2.58, 1.05, 0.24]} />
         </mesh>
         <mesh position={[0, 1.02, 6.01]}>
           <boxGeometry args={[1.45, 0.42, 0.04]} />
           <meshStandardMaterial color="#111827" metalness={0.6} roughness={0.3} />
         </mesh>
-        {/* Front Emblem Strip */}
+        {/* Front Emblem Strip (Cyan for EV, Amber for Diesel, White for 2-Deck) */}
         <mesh position={[0, 1.38, 6.02]}>
           <boxGeometry args={[0.9, 0.05, 0.03]} />
-          <meshStandardMaterial color="#00D4FF" emissive="#00D4FF" emissiveIntensity={0.6} />
+          <meshStandardMaterial
+            color={isDiesel ? '#FFB020' : isDoubleDecker ? '#F5F5F7' : '#00D4FF'}
+            emissive={isDiesel ? '#FFB020' : isDoubleDecker ? '#F5F5F7' : '#00D4FF'}
+            emissiveIntensity={0.75}
+          />
         </mesh>
         {/* Rear FRP Dome & Tail Lamps */}
         <mesh position={[0, 1.98, -5.88]} material={bodyMat} castShadow>

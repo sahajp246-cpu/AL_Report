@@ -15,7 +15,7 @@ import {
   TRIM_STAGES,
 } from '../../data/reportData';
 import { CLARIFICATIONS, PLANT_FLOW_SHOPS, REFERENCES } from '../../data/plantFlowData';
-import { setSceneStage, setXrayOverride } from '../../store/useSceneStore';
+import { BusVariant, setBusVariant, setSceneStage, setXrayOverride } from '../../store/useSceneStore';
 
 const MOBILE_TABS: { id: MainTabId; label: string }[] = [
   { id: 'trim', label: '02 Trim Line' },
@@ -38,6 +38,12 @@ export function MobileApp() {
   const [openStageDetail, setOpenStageDetail] = useState<number | null>(null);
   const [openShopDetail, setOpenShopDetail] = useState<string | null>(null);
   const [xray, setXray] = useState(false);
+  const [variant, setVariant] = useState<BusVariant>('EV');
+
+  const changeVariant = (v: BusVariant) => {
+    setVariant(v);
+    setBusVariant(v);
+  };
 
   const selectTab = (next: MainTabId) => {
     setTab(next);
@@ -109,8 +115,23 @@ export function MobileApp() {
 
       {/* Clean Sticky 3D Bus Viewport (Unobstructed) */}
       <div className="sticky top-[92px] z-30 border-b border-white/15 bg-[#0A0A0B]">
-        <div className="h-[34vh] min-h-[210px] w-full">
+        <div className="relative h-[34vh] min-h-[210px] w-full">
           <BusCanvas compact />
+          {/* Compact Mobile Variant Switcher */}
+          <div className="absolute top-2 right-2 z-20 flex rounded border border-white/15 bg-black/80 p-0.5 font-mono text-[10px]">
+            {(['EV', 'Diesel', 'DoubleDecker'] as BusVariant[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => changeVariant(v)}
+                className={`rounded px-2 py-0.5 transition ${
+                  variant === v ? 'bg-[#00D4FF]/25 text-[#00D4FF] font-bold' : 'text-zinc-400'
+                }`}
+              >
+                {v === 'DoubleDecker' ? '2-Deck' : v}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Dedicated 1-Row Mobile 3D Stepper */}
