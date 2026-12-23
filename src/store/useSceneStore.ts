@@ -12,7 +12,7 @@ export interface SceneState {
   autoTour: boolean;
 }
 
-export const STAGE_ANIM_DURATION_MS = 1900;
+export const STAGE_ANIM_DURATION_MS = 1600;
 
 export const sceneState: { current: SceneState } = {
   current: {

@@ -128,13 +128,12 @@ export function BusModel() {
 
   const glassMat = useMemo(
     () =>
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: new THREE.Color('#0f2537'),
-        metalness: 0.15,
-        roughness: 0.06,
-        transmission: 0.52,
+        metalness: 0.45,
+        roughness: 0.08,
         transparent: true,
-        opacity: 0.76,
+        opacity: 0.56,
       }),
     []
   );

@@ -16,66 +16,87 @@ export function TrimScrollytelling() {
   // Dropdown state for compact boxes during 3D scroll — auto-condenses when scrolling to another stage
   const [expandedBoxId, setExpandedBoxId] = useState<number | null>(null);
 
+  const activeIdRef = useRef<number>(1);
+  const targetIdRef = useRef<number>(1);
+  const queueTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
+    const stepTowardTarget = () => {
+      if (queueTimerRef.current) {
+        window.clearTimeout(queueTimerRef.current);
+        queueTimerRef.current = null;
+      }
+
+      const current = activeIdRef.current;
+      const target = targetIdRef.current;
+      if (current === target) return;
+
+      const elapsed = performance.now() - sceneState.current.stageEnteredAt;
+      const remaining = Math.max(0, STAGE_ANIM_DURATION_MS - elapsed);
+
+      if (remaining > 40) {
+        // Wait until current stage's 3D animation finishes before advancing by 1 stage
+        queueTimerRef.current = window.setTimeout(stepTowardTarget, remaining + 30);
+        return;
+      }
+
+      const nextId = current + Math.sign(target - current);
+      activeIdRef.current = nextId;
+      setActiveStageId(nextId);
+      setExpandedBoxId(null);
+      setSceneStage('trim', `trim-${nextId}`, 0);
+
+      if (nextId !== target) {
+        queueTimerRef.current = window.setTimeout(stepTowardTarget, STAGE_ANIM_DURATION_MS + 30);
+      }
+    };
+
+    const requestStage = (id: number) => {
+      targetIdRef.current = id;
+      stepTowardTarget();
+    };
+
     const ctx = gsap.context(() => {
       TRIM_STAGES.forEach((stage) => {
         ScrollTrigger.create({
           trigger: `#trim-stage-${stage.id}`,
           start: 'top 58%',
           end: 'bottom 42%',
-          onEnter: () => {
-            setActiveStageId(stage.id);
-            setExpandedBoxId(null); // Immediately condense any open box on scroll
-            setSceneStage('trim', `trim-${stage.id}`, 0.25);
-          },
-          onEnterBack: () => {
-            setActiveStageId(stage.id);
-            setExpandedBoxId(null); // Immediately condense on scroll back
-            setSceneStage('trim', `trim-${stage.id}`, 0.85);
-          },
+          onEnter: () => requestStage(stage.id),
+          onEnterBack: () => requestStage(stage.id),
           onUpdate: (self) => {
             setSceneProgress(self.progress);
           },
         });
       });
 
-      // When scrolling past Stage 9 into the full details dossier, show the completed bus
+      // When scrolling past Stage 9 into the full details dossier, ensure Stage 9 completes
       ScrollTrigger.create({
         trigger: '#trim-full-details',
         start: 'top 75%',
         onEnter: () => {
           setExpandedBoxId(null);
-          setSceneStage('trim', 'trim-9', 1);
+          requestStage(9);
         },
       });
     }, containerRef);
 
-    // Prevent fast wheel scrolling from skipping stages before the current stage animation finishes
-    const handleWheel = (e: WheelEvent) => {
-      const stagesEl = document.getElementById('trim-stages');
-      if (!stagesEl) return;
-      const rect = stagesEl.getBoundingClientRect();
-      const inStagesZone = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
-      if (!inStagesZone) return;
-
-      const elapsed = performance.now() - sceneState.current.stageEnteredAt;
-      if (elapsed < STAGE_ANIM_DURATION_MS * 0.78) {
-        e.preventDefault();
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-
     return () => {
-      window.removeEventListener('wheel', handleWheel);
+      if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current);
       ctx.revert();
     };
   }, []);
 
   const jumpToStage = (id: number) => {
+    if (queueTimerRef.current) {
+      window.clearTimeout(queueTimerRef.current);
+      queueTimerRef.current = null;
+    }
+    activeIdRef.current = id;
+    targetIdRef.current = id;
     setActiveStageId(id);
     setExpandedBoxId(null);
-    setSceneStage('trim', `trim-${id}`, 0.65);
+    setSceneStage('trim', `trim-${id}`, 0);
     const el = document.getElementById(`trim-stage-${id}`);
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };

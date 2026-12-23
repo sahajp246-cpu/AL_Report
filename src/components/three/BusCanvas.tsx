@@ -68,18 +68,18 @@ export function BusCanvas({ compact = false }: { compact?: boolean }) {
   return (
     <div className="relative h-full w-full">
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ position: [10.6, 3.6, 11.0], fov: 42, near: 0.1, far: 100 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <color attach="background" args={['#0A0A0B']} />
         <fog attach="fog" args={['#0A0A0B', 20, 46]} />
 
-        <ambientLight intensity={0.55} />
-        <directionalLight position={[10, 14, 10]} intensity={1.35} castShadow />
+        <ambientLight intensity={0.6} />
+        <hemisphereLight args={['#e2e8f0', '#09090b', 0.45]} />
+        <directionalLight position={[10, 14, 10]} intensity={1.35} />
         <directionalLight position={[-10, 8, -8]} intensity={0.55} color="#00D4FF" />
-        <pointLight position={[0, 3.0, 0]} intensity={0.45} color="#F5F5F7" />
+        <pointLight position={[0, 3.0, 0]} intensity={0.4} color="#F5F5F7" />
 
         <ConveyorEnv />
         <BusModel />
